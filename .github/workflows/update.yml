@@ -1,0 +1,32 @@
+# Every day, puts the newest CodeRabbit command line version, and its
+# checksum, into version.json (update.sh), and commits it if it changed.
+# Sona's own daily version refresh then brings the new version into Sona.
+name: Newest CodeRabbit
+
+on:
+  schedule:
+    - cron: "30 11 * * *"   # every day, 11:30 UTC, before Sona's refresh at 12:00
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      # Named by its exact fingerprint, so a moved label can't swap in
+      # different code. This one is v5.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - name: Look for a newer version
+        run: sh ./update.sh
+      - name: Commit it if it changed
+        run: |
+          if git diff --quiet version.json; then
+            echo "Already the newest version."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "CodeRabbit command line $(sed -n 's/.*"version": "\(.*\)".*/\1/p' version.json)" version.json
+          git push

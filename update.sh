@@ -1,7 +1,7 @@
 #!/bin/sh
 # Puts the newest CodeRabbit command line version, and its checksum, into
-# coderabbit/version.json. Run by the daily refresh
-# (.github/workflows/refresh-versions.yml) from the repository's top folder.
+# version.json. Run every day by .github/workflows/update.yml, from this
+# repository's top folder; Sona's daily version refresh then brings it in.
 # Changes nothing if anything looks wrong.
 set -eu
 base=https://cli.coderabbit.ai/releases
@@ -16,5 +16,5 @@ case "$sum" in
   *) echo "CodeRabbit: no checksum for $version, left as it was." >&2; exit 0 ;;
 esac
 case "$sum" in *[!0-9a-f]*) echo "CodeRabbit: bad checksum, left as it was." >&2; exit 0 ;; esac
-printf '{\n  "version": "%s",\n  "sha256": "%s"\n}\n' "$version" "$sum" > coderabbit/version.json
+printf '{\n  "version": "%s",\n  "sha256": "%s"\n}\n' "$version" "$sum" > version.json
 echo "CodeRabbit command line: $version"
